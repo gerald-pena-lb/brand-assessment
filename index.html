@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Apply for a Complimentary Brand Assessment</title>
+<meta name="description" content="Tell us a little about you. My team uses your answers to prepare your assessment." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #14171c;
+    --muted: #5b6270;
+    --line: #e3e5ea;
+    --bg: #f6f5f2;
+    --card: #ffffff;
+    --accent: #1d3557;
+    --accent-soft: #e8edf4;
+    --error: #b42318;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 56px 20px 80px; }
+  header { margin-bottom: 36px; }
+  .eyebrow {
+    font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 14px;
+  }
+  h1 {
+    font-family: "Fraunces", Georgia, serif; font-weight: 600;
+    font-size: clamp(30px, 5vw, 42px); line-height: 1.15; margin: 0 0 14px;
+  }
+  .intro { font-size: 17px; color: var(--muted); margin: 0; max-width: 580px; }
+
+  form { display: grid; gap: 16px; }
+  .q {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px 22px 20px;
+  }
+  .q.invalid { border-color: var(--error); }
+  .q-label { display: flex; gap: 12px; align-items: baseline; margin-bottom: 14px; }
+  .q-num {
+    flex: none; font-size: 12px; font-weight: 600; color: var(--accent);
+    background: var(--accent-soft); border-radius: 999px; padding: 2px 9px;
+  }
+  .q-text { font-weight: 600; font-size: 16px; }
+  .q-opt { font-weight: 400; color: var(--muted); }
+
+  input[type="text"], input[type="email"], input[type="url"] {
+    width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+    padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .choices { display: grid; gap: 8px; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice label {
+    display: flex; gap: 12px; align-items: center; cursor: pointer;
+    padding: 11px 14px; border: 1px solid var(--line); border-radius: 8px;
+    transition: border-color .15s, background .15s;
+  }
+  .choice label:hover { border-color: #c4c9d2; }
+  .letter {
+    flex: none; width: 26px; height: 26px; border-radius: 6px; display: grid; place-items: center;
+    font-size: 13px; font-weight: 600; border: 1px solid var(--line); color: var(--muted); background: #fff;
+  }
+  .choice input:checked + label { border-color: var(--accent); background: var(--accent-soft); }
+  .choice input:checked + label .letter { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .choice input:focus-visible + label { box-shadow: 0 0 0 3px var(--accent-soft); }
+
+  .other-wrap { margin-top: 10px; display: none; }
+  .other-wrap.show { display: block; }
+
+  .err { display: none; color: var(--error); font-size: 13px; margin-top: 8px; }
+  .q.invalid .err { display: block; }
+
+  .actions { margin-top: 8px; display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+  button {
+    font: inherit; font-weight: 600; font-size: 16px; cursor: pointer;
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 14px 28px;
+    transition: opacity .15s;
+  }
+  button:hover { opacity: .92; }
+  button:disabled { opacity: .6; cursor: default; }
+  .fineprint { font-size: 13px; color: var(--muted); }
+
+  #result { display: none; }
+  .result-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 32px 28px;
+  }
+  .result-card h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; font-size: 28px; margin: 0 0 10px; }
+  .result-card p { font-size: 17px; color: var(--muted); margin: 0 0 20px; }
+  .btn-link {
+    display: inline-block; text-decoration: none; background: var(--accent); color: #fff;
+    font-weight: 600; border-radius: 8px; padding: 13px 24px;
+  }
+  .calendly-inline-widget { min-width: 320px; height: 700px; margin-top: 24px; border-radius: 8px; overflow: hidden; }
+
+  @media (max-width: 520px) {
+    .wrap { padding-top: 36px; }
+    .q { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="formView">
+    <header>
+      <div class="eyebrow">Leaders Brands</div>
+      <h1>Apply for a Complimentary Brand Assessment</h1>
+      <p class="intro">Tell us a little about you. My team uses your answers to prepare your assessment, so the more precise, the better.</p>
+    </header>
+
+    <form id="applyForm" novalidate>
+      <div class="q" data-q="q1">
+        <label class="q-label" for="q1"><span class="q-num">1</span><span class="q-text">Full name, as you want people to find you</span></label>
+        <input type="text" id="q1" name="q1" autocomplete="name" required />
+        <div class="err">Please enter your full name.</div>
+      </div>
+
+      <div class="q" data-q="q2">
+        <label class="q-label" for="q2"><span class="q-num">2</span><span class="q-text">Email</span></label>
+        <input type="email" id="q2" name="q2" autocomplete="email" required />
+        <div class="err">Please enter a valid email.</div>
+      </div>
+
+      <div class="q" data-q="q3">
+        <label class="q-label" for="q3"><span class="q-num">3</span><span class="q-text">LinkedIn profile URL</span></label>
+        <input type="url" id="q3" name="q3" placeholder="linkedin.com/in/yourname" required />
+        <div class="err">Please enter your LinkedIn profile URL.</div>
+      </div>
+
+      <div class="q" data-q="q4">
+        <label class="q-label" for="q4"><span class="q-num">4</span><span class="q-text">Company and website</span></label>
+        <input type="text" id="q4" name="q4" placeholder="Company name, website.com" autocomplete="organization" required />
+        <div class="err">Please enter your company and website.</div>
+      </div>
+
+      <div class="q" data-q="q5"></div>
+      <div class="q" data-q="q6"></div>
+      <div class="q" data-q="q7"></div>
+      <div class="q" data-q="q8"></div>
+      <div class="q" data-q="q9"></div>
+
+      <div class="q" data-q="q10">
+        <label class="q-label" for="q10"><span class="q-num">10</span><span class="q-text">Who are two or three names people compare you with? <span class="q-opt">(optional)</span></span></label>
+        <input type="text" id="q10" name="q10" />
+      </div>
+
+      <div class="actions">
+        <button type="submit" id="submitBtn">Submit application</button>
+        <div class="fineprint">Takes about 2 minutes. Your answers stay with our team.</div>
+      </div>
+    </form>
+  </section>
+
+  <section id="result" aria-live="polite"></section>
+</main>
+
+<script>
+  const CHOICE_QUESTIONS = [
+    { id: "q5", n: 5, text: "Which best describes you?", options: [
+      ["A", "Founder or business owner"],
+      ["B", "C-level or senior executive"],
+      ["C", "Consultant, advisor, or coach"],
+      ["D", "Employed professional"],
+      ["E", "Primarily a writer"],
+      ["F", "Other (please describe)"]
+    ]},
+    { id: "q6", n: 6, text: "Where are you with a book?", options: [
+      ["A", "Published nonfiction"],
+      ["B", "Writing nonfiction now"],
+      ["C", "Planning a nonfiction book"],
+      ["D", "I write fiction"],
+      ["E", "No book plans"]
+    ]},
+    { id: "q7", n: 7, text: "What do you most want your name to bring you in the next 12 months?", options: [
+      ["A", "Clients or engagements"],
+      ["B", "Speaking invitations"],
+      ["C", "Board or advisory roles"],
+      ["D", "Book sales"],
+      ["E", "Not sure yet"]
+    ]},
+    { id: "q8", n: 8, text: "If the assessment shows gaps, how would you most likely handle them?", options: [
+      ["A", "Have a team fix them for me"],
+      ["B", "Fix them myself with guidance"],
+      ["C", "I'm mostly curious for now"]
+    ]},
+    { id: "q9", n: 9, text: "If you decided to invest in your personal brand over the next 12 months, what range would you be comfortable with?", options: [
+      ["A", "Under $5,000"],
+      ["B", "$5,000 to $20,000"],
+      ["C", "$20,000 to $45,000"],
+      ["D", "Above $45,000"],
+      ["E", "I'm not planning to invest right now"]
+    ]}
+  ];
+
+  const LINKS = {
+    strong: "https://calendly.com/talktoalinka/brand-assessment",
+    possible: "https://calendly.com/leadersbrands/brand-assessment"
+  };
+
+  // Render choice questions
+  CHOICE_QUESTIONS.forEach(q => {
+    const box = document.querySelector(`[data-q="${q.id}"]`);
+    let html = `<div class="q-label" id="${q.id}-label"><span class="q-num">${q.n}</span><span class="q-text">${q.text}</span></div>
+      <div class="choices" role="radiogroup" aria-labelledby="${q.id}-label">`;
+    q.options.forEach(([letter, label]) => {
+      const id = `${q.id}-${letter}`;
+      html += `<div class="choice">
+        <input type="radio" id="${id}" name="${q.id}" value="${letter}" />
+        <label for="${id}"><span class="letter">${letter}</span><span>${label}</span></label>
+      </div>`;
+    });
+    html += `</div>`;
+    if (q.id === "q5") {
+      html += `<div class="other-wrap" id="q5OtherWrap">
+        <input type="text" id="q5_other" name="q5_other" placeholder="Please describe" />
+      </div>`;
+    }
+    html += `<div class="err">Please choose one.</div>`;
+    box.innerHTML = html;
+  });
+
+  const form = document.getElementById("applyForm");
+
+  // Toggle "Other" description field
+  form.addEventListener("change", e => {
+    if (e.target.name === "q5") {
+      const show = e.target.value === "F";
+      document.getElementById("q5OtherWrap").classList.toggle("show", show);
+      if (show) document.getElementById("q5_other").focus();
+    }
+    const box = e.target.closest(".q");
+    if (box) box.classList.remove("invalid");
+  });
+  form.addEventListener("input", e => {
+    const box = e.target.closest(".q");
+    if (box) box.classList.remove("invalid");
+  });
+
+  function normalizeUrl(v) {
+    v = v.trim();
+    if (!v) return v;
+    if (!/^https?:\/\//i.test(v)) v = "https://" + v;
+    return v;
+  }
+
+  function getValue(name) {
+    const el = form.elements[name];
+    if (!el) return "";
+    if (el instanceof RadioNodeList) return el.value || "";
+    return (el.value || "").trim();
+  }
+
+  function validate() {
+    let firstBad = null;
+    const mark = (q, bad) => {
+      const box = document.querySelector(`[data-q="${q}"]`);
+      box.classList.toggle("invalid", bad);
+      if (bad && !firstBad) firstBad = box;
+    };
+    mark("q1", !getValue("q1"));
+    mark("q2", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(getValue("q2")));
+    mark("q3", !/linkedin\.com\//i.test(getValue("q3")));
+    mark("q4", !getValue("q4"));
+    ["q5", "q6", "q7", "q8", "q9"].forEach(q => mark(q, !getValue(q)));
+    if (getValue("q5") === "F" && !getValue("q5_other")) {
+      const box = document.querySelector('[data-q="q5"]');
+      box.classList.add("invalid");
+      box.querySelector(".err").textContent = "Please describe what best fits you.";
+      if (!firstBad) firstBad = box;
+    } else {
+      document.querySelector('[data-q="q5"] .err').textContent = "Please choose one.";
+    }
+    if (firstBad) firstBad.scrollIntoView({ behavior: "smooth", block: "center" });
+    return !firstBad;
+  }
+
+  // Routing rules
+  function route(q5, q6, q9) {
+    const in_ = (v, list) => list.includes(v);
+    // Not a fit takes priority
+    if (in_(q5, ["D", "E"]) || q6 === "D" || in_(q9, ["A", "E"])) return "none";
+    // Strong fit
+    if (in_(q5, ["A", "B", "C"]) && in_(q6, ["A", "B", "C"]) && in_(q9, ["C", "D"])) return "strong";
+    // Possible fit
+    if (in_(q5, ["A", "B", "C"]) && q9 === "B") return "possible";
+    if (q5 === "F" && q6 !== "D" && in_(q9, ["B", "C", "D"])) return "possible";
+    // Anything the rules don't cover goes to the setter to qualify
+    return "possible";
+  }
+
+  function calendlyUrl(base, name, email) {
+    const u = new URL(base);
+    if (name) u.searchParams.set("name", name);
+    if (email) u.searchParams.set("email", email);
+    return u.toString();
+  }
+
+  function loadCalendly(url) {
+    const s = document.createElement("script");
+    s.src = "https://assets.calendly.com/assets/external/widget.js";
+    s.async = true;
+    document.body.appendChild(s);
+    return `<div class="calendly-inline-widget" data-url="${url}"></div>`;
+  }
+
+  function showResult(tier, name, email) {
+    const el = document.getElementById("result");
+    let html = "";
+    if (tier === "strong") {
+      const url = calendlyUrl(LINKS.strong, name, email);
+      html = `<div class="result-card">
+        <h2>You're in.</h2>
+        <p>Pick a time with Alinka here and we'll have your assessment ready for the call.</p>
+        <a class="btn-link" href="${url}" target="_blank" rel="noopener">Pick a time with Alinka</a>
+        ${loadCalendly(url)}
+      </div>`;
+    } else if (tier === "possible") {
+      const url = calendlyUrl(LINKS.possible, name, email);
+      html = `<div class="result-card">
+        <h2>Thanks for applying.</h2>
+        <p>The next step is a quick call with our team. Pick a time here.</p>
+        <a class="btn-link" href="${url}" target="_blank" rel="noopener">Pick a time</a>
+        ${loadCalendly(url)}
+      </div>`;
+    } else {
+      html = `<div class="result-card">
+        <h2>Thanks for applying.</h2>
+        <p>It looks like we're not a match at the moment. We'll keep you posted on anything that fits better.</p>
+      </div>`;
+    }
+    el.innerHTML = html;
+    document.getElementById("formView").style.display = "none";
+    el.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.textContent = "Submitting...";
+
+    const answers = {
+      full_name: getValue("q1"),
+      email: getValue("q2"),
+      linkedin_url: normalizeUrl(getValue("q3")),
+      company_and_website: getValue("q4"),
+      role: getValue("q5"),
+      role_other: getValue("q5") === "F" ? getValue("q5_other") : "",
+      book_stage: getValue("q6"),
+      twelve_month_goal: getValue("q7"),
+      gap_handling: getValue("q8"),
+      investment_range: getValue("q9"),
+      comparables: getValue("q10")
+    };
+    const tier = route(answers.role, answers.book_stage, answers.investment_range);
+
+    // Label lookups so the saved record is readable
+    const labels = {};
+    CHOICE_QUESTIONS.forEach(q => {
+      const picked = q.options.find(o => o[0] === getValue(q.id));
+      labels[q.id] = picked ? `${picked[0]}. ${picked[1]}` : "";
+    });
+
+    const payload = {
+      ...answers,
+      role_label: labels.q5,
+      book_stage_label: labels.q6,
+      twelve_month_goal_label: labels.q7,
+      gap_handling_label: labels.q8,
+      investment_range_label: labels.q9,
+      tier,
+      submitted_at: new Date().toISOString(),
+      page_url: location.href,
+      referrer: document.referrer || ""
+    };
+
+    // Save the submission; never block the applicant if saving fails
+    try {
+      await Promise.race([
+        fetch("/api/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }),
+        new Promise(r => setTimeout(r, 4000))
+      ]);
+    } catch (err) { /* ignore */ }
+
+    showResult(tier, answers.full_name, answers.email);
+  });
+</script>
+</body>
+</html>
