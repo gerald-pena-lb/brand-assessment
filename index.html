@@ -303,10 +303,37 @@
     return "possible";
   }
 
-  function calendlyUrl(base, name, email) {
-    const u = new URL(base);
-    if (name) u.searchParams.set("name", name);
-    if (email) u.searchParams.set("email", email);
+  // Which Calendly custom question gets the answer summary (a1 = first custom question)
+  const ANSWER_FIELD = { strong: "a1", possible: "a3" };
+
+  function buildSummary(a, labels, tier) {
+    const strip = s => (s || "").replace(/^[A-F]\.\s*/, "");
+    const tierName = { strong: "Strong fit", possible: "Possible fit", none: "Not a fit" }[tier];
+    const role = a.role === "F" ? `Other: ${a.role_other}` : strip(labels.q5);
+    const lines = [
+      `Tier: ${tierName}`,
+      `Name: ${a.full_name}`,
+      `LinkedIn: ${a.linkedin_url}`,
+      `Company: ${a.company_and_website}`,
+      `Role: ${role}`,
+      `Book: ${strip(labels.q6)}`,
+      `12-month goal: ${strip(labels.q7)}`,
+      `Handling gaps: ${strip(labels.q8)}`,
+      `Budget: ${strip(labels.q9)}`,
+      `Compared with: ${a.comparables || "Not given"}`
+    ];
+    return lines.join("\n");
+  }
+
+  function calendlyUrl(tier, a, summary) {
+    const u = new URL(LINKS[tier]);
+    const name = a.full_name;
+    const parts = name.split(/\s+/);
+    u.searchParams.set("name", name);
+    u.searchParams.set("first_name", parts[0] || "");
+    u.searchParams.set("last_name", parts.slice(1).join(" "));
+    u.searchParams.set("email", a.email);
+    u.searchParams.set(ANSWER_FIELD[tier], summary);
     return u.toString();
   }
 
@@ -318,11 +345,11 @@
     return `<div class="calendly-inline-widget" data-url="${url}"></div>`;
   }
 
-  function showResult(tier, name, email) {
+  function showResult(tier, a, summary) {
     const el = document.getElementById("result");
     let html = "";
     if (tier === "strong") {
-      const url = calendlyUrl(LINKS.strong, name, email);
+      const url = calendlyUrl("strong", a, summary);
       html = `<div class="result-card">
         <h2>You're in.</h2>
         <p>Pick a time with Alinka here and we'll have your assessment ready for the call.</p>
@@ -330,7 +357,7 @@
         ${loadCalendly(url)}
       </div>`;
     } else if (tier === "possible") {
-      const url = calendlyUrl(LINKS.possible, name, email);
+      const url = calendlyUrl("possible", a, summary);
       html = `<div class="result-card">
         <h2>Thanks for applying.</h2>
         <p>The next step is a quick call with our team. Pick a time here.</p>
@@ -372,39 +399,15 @@
     };
     const tier = route(answers.role, answers.book_stage, answers.investment_range);
 
-    // Label lookups so the saved record is readable
+    // Label lookups so the summary is readable
     const labels = {};
     CHOICE_QUESTIONS.forEach(q => {
       const picked = q.options.find(o => o[0] === getValue(q.id));
       labels[q.id] = picked ? `${picked[0]}. ${picked[1]}` : "";
     });
 
-    const payload = {
-      ...answers,
-      role_label: labels.q5,
-      book_stage_label: labels.q6,
-      twelve_month_goal_label: labels.q7,
-      gap_handling_label: labels.q8,
-      investment_range_label: labels.q9,
-      tier,
-      submitted_at: new Date().toISOString(),
-      page_url: location.href,
-      referrer: document.referrer || ""
-    };
-
-    // Save the submission; never block the applicant if saving fails
-    try {
-      await Promise.race([
-        fetch("/api/submit", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }),
-        new Promise(r => setTimeout(r, 4000))
-      ]);
-    } catch (err) { /* ignore */ }
-
-    showResult(tier, answers.full_name, answers.email);
+    const summary = buildSummary(answers, labels, tier);
+    showResult(tier, answers, summary);
   });
 </script>
 </body>
